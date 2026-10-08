@@ -10,7 +10,7 @@ Welcome to the single-merchant-shop-9 wiki!
 - 第7次项目验收报告：【待新建页面，后续粘贴链接】
 
 ## 业务文档
-- 需求分析文档
+- [需求规格说明书](https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6)
 - 后端技术栈调研
 - 前端技术栈调研
 - [测试计划与测试模板](https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92)
