@@ -1,48 +1,71 @@
-后端 Wiki 构建过程手册
-适用项目：single-merchant-shop-9（在线购物系统 · 单卖家版）
-适用岗位：后端开发
-适用范围：后端环境搭建、获取源码、安装依赖、数据库初始化、启动服务、打包、测试与试运行
+# 后端 Wiki 构建过程手册
 
-1. 总览
-后端技术栈为 Python 3 + FastAPI + SQLite，采用"零外部依赖"设计：不需要单独安装数据库、也不依赖 JDK / Node。构建流程共 6 步：
+> 适用项目：single-merchant-shop-9（在线购物系统 · 单卖家版）
+> 适用岗位：后端开发
+> 适用范围：后端环境搭建、获取源码、安装依赖、数据库初始化、启动服务、打包、测试与试运行
 
-TEXT
-复制
+---
+
+## 1. 总览
+
+后端技术栈为 **Python 3 + FastAPI + SQLite**，采用"零外部依赖"设计：不需要单独安装数据库、也不依赖 JDK / Node。构建流程共 6 步：
+
+```
 获取源码 → 安装依赖 → 首次启动建库 → 启动服务 → 访问接口文档 → 测试/试运行
-项目	说明
-语言 / 运行时	Python 3.14（3.11+ 亦可运行）
-Web 框架	FastAPI 0.142.2
-ASGI 服务器	Uvicorn 0.54.0
-数据库	SQLite（Python 内置，无需安装）
-默认端口	8000
-是否需要编译	否（Python 解释执行，无编译产物）
-默认卖家账号	seller / seller123
-2. 环境要求
-2.1 必备
-项目	要求	校验命令
-操作系统	Windows 10+ / macOS / Linux	—
-Python	3.11 ~ 3.14（推荐 3.14）	python --version
-pip	随 Python 自带	python -m pip --version
-无需安装：MySQL / PostgreSQL（用 SQLite 文件库）、JDK / Maven、Node.js。
+```
 
-2.2 端口
-端口	用途
-8000	后端服务（可用 --port 修改，如 8020）
-若 8000 被占用，见第 12 节「常见问题」。
+| 项目 | 说明 |
+|---|---|
+| 语言 / 运行时 | Python 3.14（3.11+ 亦可运行） |
+| Web 框架 | FastAPI 0.142.2 |
+| ASGI 服务器 | Uvicorn 0.54.0 |
+| 数据库 | SQLite（Python 内置，无需安装） |
+| 默认端口 | 8000 |
+| 是否需要编译 | 否（Python 解释执行，无编译产物） |
+| 默认卖家账号 | `seller` / `seller123` |
 
-3. 获取源码
-3.1 方式一：Git 克隆（推荐）
-BASH
-复制
+---
+
+## 2. 环境要求
+
+### 2.1 必备
+
+| 项目 | 要求 | 校验命令 |
+|---|---|---|
+| 操作系统 | Windows 10+ / macOS / Linux | — |
+| Python | 3.11 ~ 3.14（推荐 3.14） | `python --version` |
+| pip | 随 Python 自带 | `python -m pip --version` |
+
+**无需安装**：MySQL / PostgreSQL（用 SQLite 文件库）、JDK / Maven、Node.js。
+
+### 2.2 端口
+
+| 端口 | 用途 |
+|---|---|
+| 8000 | 后端服务（可用 `--port` 修改，如 `8020`） |
+
+> 若 8000 被占用，见第 12 节「常见问题」。
+
+---
+
+## 3. 获取源码
+
+### 3.1 方式一：Git 克隆（推荐）
+
+```bash
 git clone https://github.com/tyq-arch/single-merchant-shop-9.git
 cd single-merchant-shop-9
-3.2 方式二：无 Git 环境（直接下载 ZIP）
-打开仓库页面 → 绿色 Code 按钮 → Download ZIP；
-解压到任意目录（路径建议不含空格与中文，避免个别工具报错）；
-进入解压后的 backend/ 目录。
-3.3 获取后确认目录
-TEXT
-复制
+```
+
+### 3.2 方式二：无 Git 环境（直接下载 ZIP）
+
+1. 打开仓库页面 → 绿色 **Code** 按钮 → **Download ZIP**；
+2. 解压到任意目录（路径建议不含空格与中文，避免个别工具报错）；
+3. 进入解压后的 `backend/` 目录。
+
+### 3.3 获取后确认目录
+
+```
 single-merchant-shop-9/
 ├── README.md
 ├── docs/                 # 设计与过程文档
@@ -52,106 +75,249 @@ single-merchant-shop-9/
     ├── tests/
     ├── requirements.txt
     └── run.py
-4. 安装依赖
-4.1 创建并激活虚拟环境（推荐）
-Windows (PowerShell)：
+```
 
-POWERSHELL
-复制
+---
+
+## 4. 安装依赖
+
+### 4.1 创建并激活虚拟环境（推荐）
+
+**Windows (PowerShell)：**
+
+```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-Windows (CMD)：
+```
 
-BAT
-复制
+**Windows (CMD)：**
+
+```bat
 cd backend
 python -m venv .venv
 .venv\Scripts\activate.bat
-macOS / Linux：
+```
 
-BASH
-复制
+**macOS / Linux：**
+
+```bash
 cd backend
 python -m venv .venv
 source .venv/bin/activate
-4.2 安装依赖
-BASH
-复制
-python -m pip install -r requirements.txt
-4.3 依赖清单
-依赖	版本	用途
-fastapi	0.142.2	Web 框架、接口与文档生成
-uvicorn[standard]	0.54.0	ASGI 服务器
-python-multipart	0.0.32	表单 / 图片上传
-pytest	9.1.1	自动化测试（测试依赖）
-httpx	0.28.1	测试客户端（测试依赖）
-若下载缓慢，可加国内镜像：
-python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
 
-5. 数据库初始化
-无需手动建库：首次启动服务时会自动完成。
+### 4.2 安装依赖
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4.3 依赖清单
+
+| 依赖 | 版本 | 用途 |
+|---|---|---|
+| fastapi | 0.142.2 | Web 框架、接口与文档生成 |
+| uvicorn[standard] | 0.54.0 | ASGI 服务器 |
+| python-multipart | 0.0.32 | 表单 / 图片上传 |
+| pytest | 9.1.1 | 自动化测试（测试依赖） |
+| httpx | 0.28.1 | 测试客户端（测试依赖） |
+
+> 若下载缓慢，可加国内镜像：
+> `python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple`
+
+---
+
+## 5. 数据库初始化
+
+**无需手动建库**：首次启动服务时会自动完成。
 
 启动过程会自动执行：
 
-创建数据目录 backend/data/ 与上传目录 backend/data/uploads/；
-按 app/schema.sql 建表（共 7 张表）；
-写入唯一卖家账号 seller（密码经 PBKDF2-SHA256 加盐哈希后存储）。
-表	说明
-seller	卖家账号
-product	商品（含在售/冻结/下架状态）
-purchase_intent	购买意向与排队位次
-command_code	口令码（查询/修改/撤销凭证）
-transaction	交易记录（多轮）
-operation_log	卖家操作日志
-（见数据库设计文档）	字段与索引
-数据库文件：backend/data/shop.db；该目录已在 .gitignore 中忽略，不会提交到仓库。
+1. 创建数据目录 `backend/data/` 与上传目录 `backend/data/uploads/`；
+2. 按 `app/schema.sql` 建表（共 7 张表）；
+3. 写入唯一卖家账号 `seller`（密码经 PBKDF2-SHA256 加盐哈希后存储）。
 
-6. 启动服务与打包
-6.1 开发启动（推荐）
-BASH
-复制
+| 表 | 说明 |
+|---|---|
+| seller | 卖家账号 |
+| product | 商品（含在售/冻结/下架状态） |
+| purchase_intent | 购买意向与排队位次 |
+| command_code | 口令码（查询/修改/撤销凭证） |
+| transaction | 交易记录（多轮） |
+| operation_log | 卖家操作日志 |
+| （见数据库设计文档） | 字段与索引 |
+
+> 数据库文件：`backend/data/shop.db`；该目录已在 `.gitignore` 中忽略，不会提交到仓库。
+
+---
+
+## 6. 启动服务与打包
+
+### 6.1 开发启动（推荐）
+
+```bash
 cd backend
 python run.py
 # 等价于：
 python -m uvicorn app.main:app --reload --port 8000
-参数	含义
---reload	代码改动自动重载（仅开发使用）
---port 8000	监听端口，可改为 8020 等
-启动成功标志：终端出现 Uvicorn running on http://127.0.0.1:8000。
+```
 
-6.2 生产式启动
-BASH
-复制
+| 参数 | 含义 |
+|---|---|
+| `--reload` | 代码改动自动重载（**仅开发使用**） |
+| `--port 8000` | 监听端口，可改为 8020 等 |
+
+启动成功标志：终端出现 `Uvicorn running on http://127.0.0.1:8000`。
+
+### 6.2 生产式启动
+
+```bash
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-注意：本项目用 SQLite，依赖"单进程内写锁"保证排队一致性，不要开启多 worker（--workers N）。如需多进程，应先迁移到 MySQL/PostgreSQL（数据访问层已隔离，见技术栈调研报告）。
+```
 
-6.3 关于"编译"
-Python 是解释型语言，没有编译产物。运行来源码目录即可，--reload 会做字节码缓存（__pycache__/），但不产生可分发二进制。
+> **注意**：本项目用 SQLite，依赖"单进程内写锁"保证排队一致性，**不要开启多 worker**（`--workers N`）。如需多进程，应先迁移到 MySQL/PostgreSQL（数据访问层已隔离，见技术栈调研报告）。
 
-6.4 关于"打包 / 发布"（三选一）
-方式	适用场景	做法
-依赖清单部署	服务器已装 Python	拷贝 backend/ + 执行 pip install -r requirements.txt
-虚拟环境整体拷贝	目标机无网/免安装	打包 .venv/ 与 backend/ 一起搬过去
-单机可执行文件	演示机无 Python	用 PyInstaller：pyinstaller --onefile --name shop-backend run.py
-PyInstaller 方式需额外处理 FastAPI/uvicorn 的隐藏导入（如 --collect-all fastapi --collect-all uvicorn），仅作可选实验；推荐用前两种。
+### 6.3 关于"编译"
 
-7. 访问接口文档
+Python 是**解释型语言，没有编译产物**。运行来源码目录即可，`--reload` 会做字节码缓存（`__pycache__/`），但不产生可分发二进制。
+
+### 6.4 关于"打包 / 发布"（三选一）
+
+| 方式 | 适用场景 | 做法 |
+|---|---|---|
+| 依赖清单部署 | 服务器已装 Python | 拷贝 `backend/` + 执行 `pip install -r requirements.txt` |
+| 虚拟环境整体拷贝 | 目标机无网/免安装 | 打包 `.venv/` 与 `backend/` 一起搬过去 |
+| 单机可执行文件 | 演示机无 Python | 用 PyInstaller：`pyinstaller --onefile --name shop-backend run.py` |
+
+> PyInstaller 方式需额外处理 FastAPI/uvicorn 的隐藏导入（如 `--collect-all fastapi --collect-all uvicorn`），仅作可选实验；**推荐用前两种**。
+
+---
+
+## 7. 访问接口文档
+
 服务启动后，浏览器打开：
 
-地址	说明
-http://127.0.0.1:8000/docs	Swagger UI（可在线联调）
-http://127.0.0.1:8000/redoc	ReDoc（只读文档）
-接口按前缀分组：/api/products（公开）、/api/buyer（买家）、/api/seller（卖家）、/api/files（上传）。
+| 地址 | 说明 |
+|---|---|
+| http://127.0.0.1:8000/docs | Swagger UI（可在线联调） |
+| http://127.0.0.1:8000/redoc | ReDoc（只读文档） |
 
-8. 运行测试
-BASH
-复制
+接口按前缀分组：`/api/products`（公开）、`/api/buyer`（买家）、`/api/seller`（卖家）、`/api/files`（上传）。
+
+---
+
+## 8. 运行测试
+
+```bash
 cd backend
 python -m pytest tests -q
-测试文件	覆盖内容
-test_seller_auth.py	卖家登录、改密
-test_catalog.py	商品发布、唯一在售、浏览
-test_buyer_flow.py	提交意向、口令码查改撤、排队
-test_transaction.py	进入交易、冻结、成功/失败、自动递补
-test_history.py	多轮历史、手机号脱敏、导出
+```
+
+| 测试文件 | 覆盖内容 |
+|---|---|
+| test_seller_auth.py | 卖家登录、改密 |
+| test_catalog.py | 商品发布、唯一在售、浏览 |
+| test_buyer_flow.py | 提交意向、口令码查改撤、排队 |
+| test_transaction.py | 进入交易、冻结、成功/失败、自动递补 |
+| test_history.py | 多轮历史、手机号脱敏、导出 |
+
+---
+
+## 9. 一键试运行（演示用）
+
+另开一个终端（服务保持运行）：
+
+```bash
+cd backend
+python scripts/trial_run.py --port 8000
+```
+
+脚本会对真实服务跑完整业务流程，并输出 PASS/FAIL：
+
+```
+发布 → 排队 → 口令码 → 进入交易（冻结）→ 失败递补 → 成交下架 → 历史脱敏
+```
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `--port` | 8000 | 目标服务端口 |
+| `--username` / `--password` | seller / seller123 | 卖家账号 |
+| `--base` | http://127.0.0.1:{port} | 服务地址 |
+
+---
+
+## 10. 配置项（环境变量）
+
+所有配置均可通过环境变量覆盖，便于部署：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `SHOP_DATA_DIR` | backend/data | 数据目录 |
+| `SHOP_DB_PATH` | data/shop.db | 数据库文件路径 |
+| `SHOP_UPLOAD_DIR` | data/uploads | 图片上传目录 |
+| `SHOP_SELLER_USERNAME` | seller | 卖家账号 |
+| `SHOP_SELLER_PASSWORD` | seller123 | 卖家初始密码 |
+| `SHOP_SECRET_KEY` | dev-secret-key-change-me | 令牌签名密钥（**生产必须修改**） |
+| `SHOP_TOKEN_TTL_SECONDS` | 43200（12h） | 令牌有效期 |
+| `SHOP_COMMAND_CODE_TTL_DAYS` | 30 | 口令码有效期（天） |
+| `SHOP_MAX_IMAGE_BYTES` | 5242880（5MB） | 图片大小上限 |
+
+> 生产部署示例（Linux）：
+> `export SHOP_SECRET_KEY="$(openssl rand -hex 32)"`
+
+---
+
+## 11. 目录结构
+
+```
+backend/
+├── app/
+│   ├── main.py            # FastAPI 入口（CORS、异常处理、路由注册、静态资源）
+│   ├── config.py          # 配置（路径、账号、安全参数，支持环境变量覆盖）
+│   ├── database.py        # SQLite 访问层（WAL + BEGIN IMMEDIATE + 写锁）
+│   ├── schema.sql         # 建表 DDL
+│   ├── init_db.py         # 建表 + 种子卖家账号
+│   ├── security.py        # 密码哈希、会话令牌、口令码生成
+│   ├── enums.py           # 状态枚举
+│   ├── errors.py          # 业务异常
+│   ├── schemas.py         # 请求体校验模型
+│   ├── serializers.py     # 响应序列化（含手机号脱敏）
+│   ├── deps.py            # 卖家鉴权依赖
+│   ├── services/          # 业务逻辑（codes/queue/product/intent/transaction/log）
+│   └── routers/           # 接口路由（public/buyer/seller/files）
+├── scripts/trial_run.py   # 一键试运行脚本
+├── tests/                 # pytest 测试
+├── data/                  # 运行期生成（数据库/上传），已 gitignore
+├── requirements.txt
+└── run.py
+```
+
+---
+
+## 12. 常见问题排查
+
+| 现象 | 原因 | 解决 |
+|---|---|---|
+| `'python' 不是内部或外部命令` | Python 未安装或未加入 PATH | 重装 Python，勾选 "Add python.exe to PATH" |
+| `无法加载文件 ... Activate.ps1，禁止运行脚本` | PowerShell 执行策略限制 | 改用 `.venv\Scripts\activate.bat`，或执行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `[Errno 10048] address already in use` | 8000 端口被占用 | 换端口 `--port 8020`；或查占用：`netstat -ano \| findstr :8000` |
+| `ModuleNotFoundError: No module named 'fastapi'` | 依赖未装 / 未激活虚拟环境 | 激活虚拟环境后 `pip install -r requirements.txt` |
+| `pip install` 下载缓慢或超时 | 网络 / 默认源慢 | 加 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
+| 启动后 `/docs` 打不开 | 服务未起或端口不符 | 看终端是否出现 `Uvicorn running on ...` |
+| 数据想重来一遍 | 需要干净初始库 | 关闭服务，删除 `backend/data/shop.db`，重启自动重建 |
+| 终端中文显示乱码 | Windows 控制台编码 | 执行 `chcp 65001` 切换 UTF-8 |
+| 接口报跨域错误 | 前端来源未被允许 | 检查 `main.py` 的 CORS 配置 |
+
+---
+
+## 13. 交付物与验证清单
+
+| 项 | 命令 / 位置 | 通过标准 |
+|---|---|---|
+| 依赖安装 | `pip install -r requirements.txt` | 无报错 |
+| 建库 | 首次启动 | 生成 `data/shop.db` |
+| 服务启动 | `python run.py` | 终端显示监听 8000 |
+| 接口文档 | 访问 `/docs` | 页面正常、可联调 |
+| 测试 | `python -m pytest tests -q` | 全部通过 |
+| 试运行 | `python scripts/trial_run.py --port 8000` | 全链路 PASS、退出码 0 |
