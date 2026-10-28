@@ -26,5 +26,8 @@ Welcome to the single-merchant-shop-9 wiki!
 - [上线合规检查表](https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E4%B8%8A%E7%BA%BF%E5%90%88%E8%A7%84%E6%A3%80%E6%9F%A5%E8%A1%A8)
 - [前后端整合运行说明](https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E5%89%8D%E5%90%8E%E7%AB%AF%E6%95%B4%E5%90%88%E8%BF%90%E8%A1%8C%E8%AF%B4%E6%98%8E)
 
-原始文件（Word / Excel 测试脚本与原始数据）位于代码仓库 [docs/测试/](https://github.com/tyq-arch/single-merchant-shop-9/tree/main/docs/%E6%B5%8B%E8%AF%95)。
+原始文件（Word / Excel、测试脚本与原始数据）位于代码仓库 `docs/测试/`，按评审轮次分为两个目录：
+
+- [第一次评审](https://github.com/tyq-arch/single-merchant-shop-9/tree/main/docs/测试/第一次评审)（基线版：117 条用例、2 个缺陷）
+- [第二次评审](https://github.com/tyq-arch/single-merchant-shop-9/tree/main/docs/测试/第二次评审)（挑战A 版：114 条用例、116 条过程审计、汇报 PPT）
 
