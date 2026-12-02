@@ -5,7 +5,7 @@ Welcome to the single-merchant-shop-9 wiki!
 - 第2次阶段性评审报告：https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%80%A7%E8%AF%84%E5%AE%A1%E6%8A%A5%E5%91%8A
 - 第3次阶段性评审报告：https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E7%AC%AC3%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%80%A7%E8%AF%84%E5%AE%A1%E6%8A%A5%E5%91%8A
 - 第4次阶段性评审报告：https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E7%AC%AC4%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%80%A7%E8%AF%84%E5%AE%A1%E6%8A%A5%E5%91%8A
-- 第5次阶段性评审报告：【待新建页面，后续粘贴链接】
+- 第5次阶段性评审报告：https://github.com/tyq-arch/single-merchant-shop-9/wiki/%E7%AC%AC5%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%80%A7%E8%AF%84%E5%AE%A1%E6%8A%A5%E5%91%8A
 - 第6次阶段性评审报告：【待新建页面，后续粘贴链接】
 - 第7次项目验收报告：【待新建页面，后续粘贴链接】
 
